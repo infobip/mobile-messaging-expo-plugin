@@ -91,10 +91,12 @@ class App extends Component<{}, AppState> {
   }
 
   componentDidMount() {
+    // Tap events are handled (and logged) by HomeScreen's deeplink handler.
+    const deeplinkEvents = ['notificationTapped', 'actionTapped'];
     const events = [
       ...mobileMessaging.supportedEvents,
       ...mobileMessaging.inAppChatEvents,
-    ];
+    ].filter(e => !deeplinkEvents.includes(e));
 
     events.forEach((event: string) => {
       const subscription = mobileMessaging.subscribe(event, (value: any) => {

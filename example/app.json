@@ -27,6 +27,18 @@
     },
     "plugins": [
       [
+        "expo-build-properties",
+        {
+          "ios": {
+            "enableSceneSupport": true
+          },
+          "android": {
+            "compileSdkVersion": 37,
+            "targetSdkVersion": 37
+          }
+        }
+      ],
+      [
         "infobip-mobile-messaging-expo-plugin",
         {
           "iosMode": "development",

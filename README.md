@@ -12,23 +12,39 @@ For SDK usage (initialization, message handling, in-app chat, inbox, etc.), see 
 
 | Component | Version |
 |:----------|:--------|
-| Expo SDK | 55+ |
-| React Native | 0.83+ |
-| Infobip RN Plugin | 14.8.0+ |
-| iOS SDK (MobileMessaging) | 15.0.0 |
-| Android SDK | 14.14.2 |
-| iOS Deployment Target | 15.1+ (Expo SDK 55 floor) |
-| Android minSdkVersion | 24 (Expo SDK 55 floor; Infobip Android SDK supports 21+) |
-| Xcode | 16+ |
+| Expo SDK | 57+ |
+| React Native | 0.86+ |
+| Infobip RN Plugin | 15.0.0+ |
+| iOS SDK (MobileMessaging) | 15.7.1 |
+| Android SDK | 16.1.0 |
+| iOS Deployment Target | 15.1+ (Expo SDK floor) |
+| Android minSdkVersion | 24 (Expo SDK floor; Infobip Android SDK supports 21+) |
+| Android compileSdkVersion / targetSdkVersion | 37 (required by Infobip Android SDK 16.1.0) |
+| Xcode | 16+ (Xcode 27 requires the UIScene life cycle -- see below) |
 | Node.js | 18+ |
+
+> **Building with Xcode 27 / iOS 27 SDK:** apps built with the iOS 27 SDK must adopt the UIKit scene-based life cycle, otherwise they crash on launch (`UIScene life cycle is required for apps built with this SDK`). Expo SDK 57 (>= 57.0.23) supports this through `expo-build-properties`; Expo SDK 58+ adopts it in the project template. Add the following to `app.json` (the same plugin entry also sets the Android SDK levels required by the Infobip Android SDK):
+>
+> ```json
+> [
+>   "expo-build-properties",
+>   {
+>     "ios": { "enableSceneSupport": true },
+>     "android": { "compileSdkVersion": 37, "targetSdkVersion": 37 }
+>   }
+> ]
+> ```
+>
+> With `enableSceneSupport`, Expo's `ExpoAppSceneDelegate` forwards cold-start and warm URLs to React Native's `Linking`, so deep links from push notifications (`deepLinkScheme`) keep working without a custom `SceneDelegate`. The scene life cycle has been available since iOS 13, so this does not affect older iOS versions supported by your deployment target.
 
 ## Installation
 
 ```bash
 npm install infobip-mobile-messaging-expo-plugin infobip-mobile-messaging-react-native-plugin
+npx expo install expo-build-properties
 ```
 
-Both packages are required. The Expo plugin handles native project configuration; the RN plugin provides the JavaScript API.
+All three packages are required. The Expo plugin handles native project configuration; the RN plugin provides the JavaScript API; `expo-build-properties` is used in `app.json` to enable the UIScene life cycle on iOS and set the Android SDK levels (see [Compatibility](#compatibility)). `npx expo install` picks the `expo-build-properties` version matching your Expo SDK.
 
 ## Quick Start
 
@@ -47,6 +63,13 @@ Both packages are required. The Expo plugin handles native project configuration
          "googleServicesFile": "./google-services.json"
        },
        "plugins": [
+         [
+           "expo-build-properties",
+           {
+             "ios": { "enableSceneSupport": true },
+             "android": { "compileSdkVersion": 37, "targetSdkVersion": 37 }
+           }
+         ],
          [
            "infobip-mobile-messaging-expo-plugin",
            {
@@ -83,6 +106,30 @@ Both packages are required. The Expo plugin handles native project configuration
      },
    });
    ```
+
+5. Handle deep links from push notifications. A deep link can arrive through the `notificationTapped` event (tap on the notification itself) or the `actionTapped` event (tap on a notification action button, or the primary button of an in-app message), so subscribe to both. Note that the event payloads differ per platform: `notificationTapped` delivers `[message]` on both platforms, while `actionTapped` delivers `[[message, actionId]]` on iOS and `[message, actionId]` on Android.
+
+   ```typescript
+   import { Linking } from 'react-native';
+
+   function getDeeplinkFromTapEvent(eventData: unknown): string | undefined {
+     if (!Array.isArray(eventData)) return undefined;
+     const message = Array.isArray(eventData[0]) ? eventData[0][0] : eventData[0];
+     return typeof message?.deeplink === 'string' && message.deeplink.trim() ? message.deeplink : undefined;
+   }
+
+   function handleDeeplink(eventName: string, eventData: unknown) {
+     const deeplink = getDeeplinkFromTapEvent(eventData);
+     if (deeplink) {
+       Linking.openURL(deeplink); // or navigate directly, see example/screens/HomeScreen.tsx
+     }
+   }
+
+   mobileMessaging.subscribe('notificationTapped', data => handleDeeplink('notificationTapped', data));
+   mobileMessaging.subscribe('actionTapped', data => handleDeeplink('actionTapped', data));
+   ```
+
+   See `example/utils/DeeplinkUtils.ts` and `example/screens/HomeScreen.tsx` for a complete implementation that also handles cold-start links via `Linking.getInitialURL()`.
 
 #### Full configuration reference, examples, and troubleshooting on the [wiki](https://github.com/infobip/mobile-messaging-expo-plugin/wiki).
 

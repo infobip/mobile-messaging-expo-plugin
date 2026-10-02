@@ -18,12 +18,12 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "expo": ">=55.0.0"
+    "expo": ">=57.0.0"
   },
   "devDependencies": {
     "@types/node": "*",
     "expo-module-scripts": "^4.0.0",
-    "expo": "~55.0.0",
+    "expo": "~57.0.25",
     "typescript": "^5.0.0"
   },
   "workspaces": [
