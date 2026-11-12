@@ -42,6 +42,6 @@ export type InfobipPluginProps = {
    *  core library desugaring, and permissions. Default: false */
   enableWebRTCUI?: boolean;
 
-  /** MobileMessagingNotificationExtension pod version. Default: '15.0.0' */
+  /** MobileMessagingNotificationExtension pod version. Default: '15.7.6' */
   nseVersion?: string;
 };

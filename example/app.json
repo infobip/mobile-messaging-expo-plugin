@@ -45,7 +45,7 @@
           "devTeam": "T6U248P7YM",
           "iosAppGroup": "group.com.infobip.mobilemessaging.reactnative",
           "enableNotificationExtension": true,
-          "nseVersion": "15.0.0",
+          "nseVersion": "15.7.6",
           "enableGoogleServices": true,
           "deepLinkScheme": "com.infobip.mobilemessaging",
           "enableWebRTCUI": true

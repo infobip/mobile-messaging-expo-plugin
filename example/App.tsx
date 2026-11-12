@@ -78,6 +78,7 @@ class App extends Component<{}, AppState> {
     inAppChatEnabled: true,
     fullFeaturedInAppsEnabled: true,
     logging: true,
+    // trustedDomains: ['example.com'],
   };
 
   subscriptions: any[] = [];

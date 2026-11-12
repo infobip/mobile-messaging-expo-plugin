@@ -11,6 +11,7 @@ import { InfobipPluginProps } from './types';
 import { validateProps } from './helpers';
 import { withInfobipIos } from './ios/withInfobipIos';
 import { withInfobipAndroid } from './android/withInfobipAndroid';
+import { NSE_DEFAULT_POD_VERSION } from './ios/constants';
 
 const withInfobipMobileMessaging: ConfigPlugin<InfobipPluginProps | undefined> = (
   config,
@@ -27,7 +28,7 @@ const withInfobipMobileMessaging: ConfigPlugin<InfobipPluginProps | undefined> =
     // in withInfobipXcodeProject from the main app's IPHONEOS_DEPLOYMENT_TARGET
     // or DEFAULT_IOS_DEPLOYMENT_TARGET.
     enableGoogleServices: props.enableGoogleServices ?? true,
-    nseVersion: props.nseVersion ?? '15.0.0',
+    nseVersion: props.nseVersion ?? NSE_DEFAULT_POD_VERSION,
     ...props,
   };
 

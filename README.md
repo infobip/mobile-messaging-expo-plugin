@@ -14,14 +14,14 @@ For SDK usage (initialization, message handling, in-app chat, inbox, etc.), see 
 |:----------|:--------|
 | Expo SDK | 57+ |
 | React Native | 0.86+ |
-| Infobip RN Plugin | 15.0.0+ |
-| iOS SDK (MobileMessaging) | 15.7.1 |
-| Android SDK | 16.1.0 |
+| Infobip RN Plugin | 15.3.0+ |
+| iOS SDK (MobileMessaging) | 15.10.1 |
+| Android SDK | 16.7.0 |
 | iOS Deployment Target | 15.1+ (Expo SDK floor) |
 | Android minSdkVersion | 24 (Expo SDK floor; Infobip Android SDK supports 21+) |
-| Android compileSdkVersion / targetSdkVersion | 37 (required by Infobip Android SDK 16.1.0) |
+| Android compileSdkVersion / targetSdkVersion | 37 (required by Infobip Android SDK 16.7.0) |
 | Xcode | 16+ (Xcode 27 requires the UIScene life cycle -- see below) |
-| Node.js | 18+ |
+| Node.js | 20.19.4+ |
 
 > **Building with Xcode 27 / iOS 27 SDK:** apps built with the iOS 27 SDK must adopt the UIKit scene-based life cycle, otherwise they crash on launch (`UIScene life cycle is required for apps built with this SDK`). Expo SDK 57 (>= 57.0.23) supports this through `expo-build-properties`; Expo SDK 58+ adopts it in the project template. Add the following to `app.json` (the same plugin entry also sets the Android SDK levels required by the Infobip Android SDK):
 >
@@ -138,6 +138,7 @@ All three packages are required. The Expo plugin handles native project configur
 - [Configuration reference and examples](https://github.com/infobip/mobile-messaging-expo-plugin/wiki) -- all plugin props, minimal and full examples, linkage modes
 - [EAS Build Setup](https://github.com/infobip/mobile-messaging-expo-plugin/wiki/EAS-Setup) -- credential management for iOS builds (managed and manual)
 - [Troubleshooting](https://github.com/infobip/mobile-messaging-expo-plugin/wiki/Troubleshooting) -- common build errors and solutions
+- [Trusted Domains Security](https://github.com/infobip/mobile-messaging-react-native-plugin/wiki/Trusted-Domains-Security) -- restrict which URLs from push notifications the SDK may open (`trustedDomains` in `mobileMessaging.init`)
 - [React Native Plugin Wiki](https://github.com/infobip/mobile-messaging-react-native-plugin/wiki) -- SDK initialization, message handling, in-app chat, inbox, and all runtime APIs
 
 | If you have any questions or suggestions, feel free to send an email to support@infobip.com or create an [issue](https://github.com/infobip/mobile-messaging-expo-plugin/issues). |
