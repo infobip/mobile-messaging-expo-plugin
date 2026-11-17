@@ -18,7 +18,7 @@ export interface JWTConfig {
   externalPersonId: string;
 }
 
-// Test configuration for JWT generation
+/** Demo only: a production app gets user tokens from its own backend and never ships the signing secret. */
 export const testConfig: JWTConfig = {
   keyid: '',
   secretKeyHex: '',
@@ -37,19 +37,13 @@ export function getCurrentUserJwt(): string | null {
 }
 
 /**
- * Base64URL encode (JWT standard)
- */
-function base64URLEncode(str: string): string {
-  // First encode to base64, then convert to base64url
-  const base64 = btoa(str);
-  return base64
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=/g, '');
-}
-
-/**
  * Generate a signed JWT token for MobileMessaging authentication
+ *
+ * @param keyid JWT key ID
+ * @param secretKeyHex Secret key in hex format
+ * @param applicationCode Application code from Infobip portal
+ * @param externalPersonId External person identifier
+ * @returns Promise<string> - The signed JWT token
  */
 function createJWTManually(
   keyid: string,
@@ -85,7 +79,7 @@ function createJWTManually(
   const secretKey = CryptoJS.enc.Hex.parse(secretKeyHex);
   const signature = CryptoJS.HmacSHA256(signatureInput, secretKey);
 
-  // Convert signature to Base64URL
+  // Convert signature to Base64URL (without using our function since it's already Base64)
   const signatureBase64 = signature.toString(CryptoJS.enc.Base64);
   const encodedSignature = signatureBase64
     .replace(/\+/g, '-')
@@ -93,11 +87,16 @@ function createJWTManually(
     .replace(/=/g, '');
 
   // Combine all parts
-  const jwt = `${encodedHeader}.${encodedPayload}.${encodedSignature}`;
+  return `${encodedHeader}.${encodedPayload}.${encodedSignature}`;
+}
 
-  console.log('JWT:', jwt);
-
-  return jwt;
+/**
+ * Base64URL encode (JWT standard)
+ */
+function base64URLEncode(str: string): string {
+  // First encode to base64, then convert to base64url
+  const base64 = btoa(str);
+  return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
 }
 
 export async function generateSignedJWT(
@@ -106,7 +105,12 @@ export async function generateSignedJWT(
   applicationCode: string,
   externalPersonId: string,
 ): Promise<string> {
-  return createJWTManually(keyid, secretKeyHex, applicationCode, externalPersonId);
+  return createJWTManually(
+    keyid,
+    secretKeyHex,
+    applicationCode,
+    externalPersonId,
+  );
 }
 
 export async function generateChatJWT(
@@ -128,15 +132,16 @@ export async function generateChatJWT(
       typ: 'JWT',
     };
 
+    //see JWT payload structure table https://www.infobip.com/docs/live-chat/users-and-authentication#generate-the-personalization-token-web-authentication
     const payload = {
-      jti: uuid,
-      sub: subject,
-      iss: widgetId,
-      iat: nowSeconds,
-      exp: nowSeconds + 60,
-      ski: keyId,
-      stp: subjectType,
-      sid: uuid,
+      jti: uuid, //JWT ID: must be unique for each token. Any string, max 50 characters.
+      sub: subject, //Subject: value of the unique identifier, matching the type in stp.
+      iss: widgetId, //Issuer: your widget's ID.
+      iat: nowSeconds, //Issued at: Unix timestamp in seconds when the token is created.
+      exp: nowSeconds + 60, //Expiration: Unix timestamp when the token expires in seconds.
+      ski: keyId, //Secret key ID: the ID (not the value) of the secret key you're using to sign the token.
+      stp: subjectType, //Subject type: type of identifier in sub.
+      sid: uuid, //Session ID: your unique user session identifier, used for Session Invalidation API. Max 50 characters.
     };
 
     const encodedHeader = base64URLEncode(JSON.stringify(header));
@@ -151,7 +156,8 @@ export async function generateChatJWT(
       .replace(/\//g, '_')
       .replace(/=/g, '');
 
-    return `${signingInput}.${encodedSignature}`;
+    const jwt = `${signingInput}.${encodedSignature}`;
+    return jwt;
   } catch (error) {
     console.error('React app: Chat JWT generation failed: ', error);
     throw error;

@@ -1,6 +1,6 @@
 //
 //  ChatViewScreen.tsx
-//  MobileMessagingReactNative
+//  InfobipExpoExample
 //
 //  Copyright (c) 2016-2025 Infobip Limited
 //  Licensed under the Apache License, Version 2.0
@@ -11,11 +11,11 @@
  */
 
 import React from 'react';
-import { ChatView } from 'infobip-mobile-messaging-react-native-plugin';
+import {ChatView} from 'infobip-mobile-messaging-react-native-plugin';
 import Colors from '../../constants/Colors';
 
 const ChatViewScreen: React.FC = () => {
-  return <ChatView style={{flex: 1}} sendButtonColor={Colors.primary600} />;
+  return <ChatView style={{flex: 1}} sendButtonColor={Colors.accent} />;
 };
 
 export default ChatViewScreen;

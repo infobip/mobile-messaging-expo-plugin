@@ -8,6 +8,10 @@ For SDK usage (initialization, message handling, in-app chat, inbox, etc.), see 
 
 > **Expo Go is not supported.** This plugin requires a [development build](https://docs.expo.dev/develop/development-builds/introduction/) (Expo Go does not support config plugins).
 
+## Example app
+
+See the [example README](example/README.md) for configuration, development builds, features, tests and maintenance alongside the React Native example.
+
 ## Compatibility
 
 | Component | Version |
@@ -121,7 +125,7 @@ All three packages are required. The Expo plugin handles native project configur
    function handleDeeplink(eventName: string, eventData: unknown) {
      const deeplink = getDeeplinkFromTapEvent(eventData);
      if (deeplink) {
-       Linking.openURL(deeplink); // or navigate directly, see example/screens/HomeScreen.tsx
+       Linking.openURL(deeplink); // or navigate directly, see example/hooks/useDeeplinkNavigation.ts
      }
    }
 
@@ -129,7 +133,7 @@ All three packages are required. The Expo plugin handles native project configur
    mobileMessaging.subscribe('actionTapped', data => handleDeeplink('actionTapped', data));
    ```
 
-   See `example/utils/DeeplinkUtils.ts` and `example/screens/HomeScreen.tsx` for a complete implementation that also handles cold-start links via `Linking.getInitialURL()`.
+   See [DeeplinkUtils.ts](example/utils/DeeplinkUtils.ts) and [useDeeplinkNavigation.ts](example/hooks/useDeeplinkNavigation.ts) for scheme checks, supported routes, iOS dismissal handling and cold-start links via `Linking.getInitialURL()`.
 
 #### Full configuration reference, examples, and troubleshooting on the [wiki](https://github.com/infobip/mobile-messaging-expo-plugin/wiki).
 
